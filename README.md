@@ -20,6 +20,7 @@ This repository is that encryption layer, exactly as the app and the web pages u
 | Fan codes | PBKDF2-HMAC-SHA-256 (600,000 iterations, random salt) on the code alone, so an item is only as strong as its code; codes must be at least 10 characters |
 | Sealing to a device | ECDH P-256 key agreement with a fresh ephemeral key per message, HKDF-SHA-256, then AES-256-GCM. Used to send a card approval only to the browser that asked, and to hand over room keys |
 | Mutual yes | A "yes" is a value both sides derive from the shared link key with HKDF; a "no" is fresh random bytes. The server can see only whether two answers are equal (both said yes), never which way one went |
+| Photo marks | A marked photo drop hides each copy's number in the photo. The pattern it uses comes from a seed derived from the link key with HKDF (its own label), so anyone with the link and the maker can make or read it; the server can't, and the seed decrypts nothing |
 
 Only the platform's Web Crypto API is used: no hand-written cipher code and no runtime dependencies. It runs
 in browsers, Cloudflare Workers, Node 20+ and, on the phone, through a Web Crypto implementation. Nothing in

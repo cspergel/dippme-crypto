@@ -14,6 +14,7 @@ import {
   newKey,
   openSealed,
   linkParts,
+  markSeed,
   linkUrl,
   newLinkSecret,
   parseLinkFragment,
@@ -289,5 +290,17 @@ describe("moments, mutual yes, asks and shots", () => {
     expect(await yesAnswer(k, "id1", false)).not.toBe(no);
     expect(await yesAnswer(k, "id2", true)).not.toBe(yes);
     expect(await yesAnswer(key(), "id1", true)).not.toBe(yes);
+  });
+});
+
+describe("markSeed", () => {
+  it("is the same for everyone with the link, different for every link, and isn't the key", async () => {
+    const { key } = await linkParts("dipp", newLinkSecret());
+    const { key: other } = await linkParts("dipp", newLinkSecret());
+    const a = await markSeed(key);
+    expect(a).toHaveLength(16);
+    expect(await markSeed(key)).toEqual(a);
+    expect(await markSeed(other)).not.toEqual(a);
+    expect(b64u.encode(key)).not.toContain(b64u.encode(a).slice(0, 10));
   });
 });

@@ -312,6 +312,15 @@ export function parseLinkFragment(fragment: string): ParsedLink | null {
   return { secret, passphrase: match[2] === ".p" };
 }
 
+/**
+ * The seed for a marked photo drop's hidden mark (each copy's number, hidden in the photo), from the link key.
+ * Everyone who opens the link, and the maker, can work it out; the server can't. It only draws the mark's patterns:
+ * it decrypts nothing, and the link key can't be worked back from it.
+ */
+export async function markSeed(linkKey: Uint8Array): Promise<Uint8Array> {
+  return (await hkdf(linkKey, utf8.encode("dippme photo mark v1"), "mark")).subarray(0, 16);
+}
+
 /** The associated data that binds a Dipp's ciphertext to its link ID. */
 export function dippAad(id: string, part: "content" | "prompt" = "content"): Uint8Array {
   return utf8.encode(`dippme/dipp/${part}/${id}`);
